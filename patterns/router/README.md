@@ -2,6 +2,17 @@
 
 **Family:** AI and agent patterns
 
+**In AI systems:** intent routing, picking a tool or agent, choosing a model by task, triaging support messages
+
+## Why it matters in AI systems
+
+Language models are good at reading messy input and bad at staying inside
+the lines. The Router uses the model for the part it's good at, deciding
+what a message is about, and keeps everything after that in plain,
+testable code. It's the safest first step from "if/elif on a field" to
+"let the model decide", and the building block for multi-agent systems
+that hand each request to a specialist.
+
 ## The problem
 
 A customer writes into a support box: "I was charged twice this month and

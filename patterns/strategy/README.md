@@ -2,84 +2,103 @@
 
 **Family:** behavioral (Gang of Four)
 
+**In AI systems:** swappable retrieval methods, model providers, prompt templates and output parsers
+
+## Why it matters in AI systems
+
+AI systems change their moving parts constantly. You try a new retrieval
+method, A/B test two prompts, switch model providers to cut cost, or fall
+back to a cheaper model when one is down. Strategy keeps each option in
+its own box behind one interface, so swapping one is a config change, not
+a rewrite of the pipeline.
+
 ## The problem
 
-A checkout works out shipping with one growing `if/elif` chain:
+A RAG pipeline picks which documents go into the model's context with one
+growing `if/elif` chain:
 
 ```python
-def shipping_cost(parcel, country):
-    if country == "US":
-        ...  # flat rate, then per kg
-    elif country in ("DE", "FR", "NL"):
-        ...  # base fee plus per kg
-    else:
-        ...  # international, with insurance
+def build_context(query, docs, mode):
+    if mode == "keyword":
+        ...  # count shared words
+    elif mode == "recent":
+        ...  # newest first
+    elif mode == "hybrid":
+        ...  # blend both
 ```
 
-Every new destination means editing the one function that every other
-destination depends on, so a new case can quietly break a working one.
+Every new retrieval idea means editing the function every other mode
+depends on, and an experiment can quietly break what works in production.
 
 ## The pattern
 
-Put each variant in its own small class behind one shared interface, and
-let a registry (often just a dictionary) choose which one to use. The
-caller never changes.
+Put each retrieval method in its own small class behind one shared
+interface, and let a registry (often just a dictionary) choose which one
+to use. The pipeline never changes.
 
 ```python
-class ShippingStrategy(Protocol):
-    def cost(self, parcel: Parcel) -> Decimal: ...
+class Retriever(Protocol):
+    def retrieve(self, query: str, docs: list[Document], k: int) -> list[Document]: ...
 
-STRATEGIES = {"US": DomesticShipping(), "DE": EuropeShipping(), ...}
+RETRIEVERS = {"keyword": KeywordRetriever(), "recent": RecencyRetriever(), "hybrid": HybridRetriever()}
 
-def shipping_cost(parcel, country):
-    return STRATEGIES.get(country, InternationalShipping()).cost(parcel)
+def build_context(query, docs, strategy="hybrid", k=2):
+    return format(RETRIEVERS[strategy].retrieve(query, docs, k))
 ```
 
-Adding Canada is one new class and one dictionary line. The US rule is
-never touched.
+Adding a vector search retriever is one new class and one dictionary
+line. The keyword retriever is never touched.
 
-- [`shipping.py`](shipping.py): class-based strategies behind a `Protocol`.
-- [`shipping_functions.py`](shipping_functions.py): the Pythonic form, plain functions in a dict.
-- [`test_shipping.py`](test_shipping.py): tests for both, including that they agree.
+- [`retrieval.py`](retrieval.py): keyword, recency and hybrid retrievers behind a `Protocol`.
+- [`retrieval_functions.py`](retrieval_functions.py): the Pythonic form, plain functions in a dict.
+- [`test_retrieval.py`](test_retrieval.py): tests for both, including that they agree.
 
 ## Diagram
 
 ```mermaid
 classDiagram
     direction LR
-    class ShippingStrategy {
+    class Retriever {
         <<Protocol>>
-        +cost(parcel) Decimal
+        +retrieve(query, docs, k) list
     }
-    class DomesticShipping {
-        +cost(parcel) Decimal
+    class KeywordRetriever {
+        +retrieve(query, docs, k) list
     }
-    class EuropeShipping {
-        +cost(parcel) Decimal
+    class RecencyRetriever {
+        +retrieve(query, docs, k) list
     }
-    class InternationalShipping {
-        +cost(parcel) Decimal
+    class HybridRetriever {
+        +recency_weight float
+        +retrieve(query, docs, k) list
     }
-    class Checkout {
-        +shipping_cost(parcel, country)
+    class RAGPipeline {
+        +build_context(query, docs, strategy)
     }
-    ShippingStrategy <|.. DomesticShipping
-    ShippingStrategy <|.. EuropeShipping
-    ShippingStrategy <|.. InternationalShipping
-    Checkout --> ShippingStrategy : picks one from STRATEGIES
+    Retriever <|.. KeywordRetriever
+    Retriever <|.. RecencyRetriever
+    Retriever <|.. HybridRetriever
+    RAGPipeline --> Retriever : picks one from RETRIEVERS
 ```
 
 ## The Pythonic form
 
-When a strategy has one method and no state, a function is enough:
-`RULES = {"US": domestic, "DE": europe}`. Use classes when a strategy
-needs configuration, more than one method, or state of its own.
+When a strategy has one method and no settings, a function is enough:
+`RETRIEVERS = {"keyword": keyword, "recent": recent}`. Use classes when a
+strategy needs configuration (the hybrid weight), more than one method,
+or state such as a cached index.
+
+## Where else it shows up in AI systems
+
+- **Model providers:** one `complete(prompt)` interface, with a class per provider or model size. The [Router](../router/) example uses exactly this to make its model pluggable.
+- **Prompt templates:** one template per task or per model family, chosen by name.
+- **Output parsers:** JSON, XML or a regex, picked by what the model was asked to return.
 
 ## When to use it
 
-- A growing `if/elif` or `match` on a type, mode, region or name, especially one that every new case has to edit.
-- You want to add variants without retesting the ones that already work.
-- The variant is chosen once, by the caller, from outside.
+- A growing `if/elif` or `match` on a mode, model name or provider, especially one every new option has to edit.
+- You want to add or test options without retesting the ones already in production.
+- The option is chosen once, by the caller or by config, from outside.
 
 ## Look-alikes
 
@@ -90,6 +109,6 @@ needs configuration, more than one method, or state of its own.
 ## Run it
 
 ```bash
-python -m patterns.strategy.shipping
+python -m patterns.strategy.retrieval
 pytest patterns/strategy
 ```
