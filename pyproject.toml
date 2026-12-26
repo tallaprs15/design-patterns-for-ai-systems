@@ -1,7 +1,7 @@
 [project]
-name = "python-design-patterns"
+name = "design-patterns-for-ai-systems"
 version = "0.1.0"
-description = "Runnable, tested Python examples of classic and AI design patterns"
+description = "Runnable, tested Python examples of the design patterns behind reliable AI systems"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["pydantic>=2"]

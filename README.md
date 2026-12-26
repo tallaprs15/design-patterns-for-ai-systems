@@ -1,8 +1,10 @@
-# Python design patterns
+# Design patterns for AI systems
 
-Runnable, tested examples of design patterns in modern Python, from the
-classic Gang of Four patterns to the patterns that show up when you
-build with language models.
+Runnable, tested Python examples of the design patterns behind reliable
+AI systems. The classic Gang of Four patterns come first, because the AI
+and agent patterns are built on them: a [Router](patterns/router/) is a
+language model choosing from a closed list, with a
+[Strategy](patterns/strategy/) doing the work once the choice is made.
 
 Each pattern has its own folder with:
 
@@ -41,7 +43,7 @@ Requires Python 3.11 or later.
 
 ```bash
 git clone <this repo>
-cd python-design-patterns
+cd design-patterns-for-ai-systems
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
