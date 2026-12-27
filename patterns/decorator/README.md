@@ -110,7 +110,7 @@ at runtime from config.
 
 ## Look-alikes
 
-- **Decorator vs Proxy.** They look the same: a wrapper with the wrapped object's interface. The difference is intent. A decorator *adds behaviour* and is meant to be stacked. A proxy *controls access* to the real object, for example by checking permissions, creating it lazily or standing in for a remote service. Proxy is the next pattern in this series.
+- **Decorator vs Proxy.** They look the same: a wrapper with the wrapped object's interface. The difference is intent. A decorator *adds behaviour* and is meant to be stacked. A proxy *controls access* to the real object, for example by checking permissions, creating it lazily or standing in for a remote service. If the wrapper can stop or delay the real call, it's a Proxy. See [Proxy](../proxy/) for the full comparison.
 - **Decorator vs Strategy.** [Strategy](../strategy/) swaps *which* algorithm runs. Decorator keeps the same algorithm and adds layers *around* it. They combine well: decorate whichever strategy you picked.
 - **Decorator vs Chain of Responsibility.** In a chain, a handler may stop the request and handle it alone. Every decorator in a stack passes the call on, except one that can answer itself, like a cache hit.
 

@@ -24,6 +24,7 @@ Each pattern has its own folder with:
 | [Strategy](patterns/strategy/) | Behavioral (GoF) | Swap one algorithm for another behind the same interface. | Keyword, recency and hybrid retrieval for a RAG pipeline |
 | [State](patterns/state/) | Behavioral (GoF) | An object changes its behaviour as its internal state changes. | An agent run that plans, calls tools and pauses for human approval |
 | [Decorator](patterns/decorator/) | Structural (GoF) | Wrap an object to add behaviour without changing its interface. | Logging, retry and cache wrappers around an LLM client |
+| [Proxy](patterns/proxy/) | Structural (GoF) | Stand in for an object to control when, or whether, it runs. | Lazy-loading an embedding model, access and rate limits before a model call |
 | [Router](patterns/router/) | AI and agents | A model classifies messy input into a closed set, code validates it, a strategy handles it. | Routing customer support messages |
 
 More patterns are added over time, for example retries and fallbacks
@@ -41,6 +42,7 @@ flowchart LR
     A --> ST[State<br/>planning, running,<br/>awaiting approval, done]
     S --> D[Decorator<br/>cache, logging and retry<br/>around every model call]
     ST --> D
+    D --> P[Proxy<br/>access, rate limits,<br/>lazy model loading]
 ```
 
 ## Run it
@@ -64,6 +66,7 @@ patterns/
   strategy/   README.md, retrieval.py, retrieval_functions.py, test_retrieval.py
   state/      README.md, agent_run.py, agent_run_table.py, test_agent_run.py
   decorator/  README.md, llm_client.py, function_decorators.py, test_llm_client.py
+  proxy/      README.md, lazy_embedder.py, guarded_llm.py, test_proxy.py
   router/     README.md, support_router.py, claude_model.py, test_support_router.py
 ```
 
