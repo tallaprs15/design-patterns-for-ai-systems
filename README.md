@@ -23,6 +23,7 @@ Each pattern has its own folder with:
 |---|---|---|---|
 | [Strategy](patterns/strategy/) | Behavioral (GoF) | Swap one algorithm for another behind the same interface. | Keyword, recency and hybrid retrieval for a RAG pipeline |
 | [State](patterns/state/) | Behavioral (GoF) | An object changes its behaviour as its internal state changes. | An agent run that plans, calls tools and pauses for human approval |
+| [Decorator](patterns/decorator/) | Structural (GoF) | Wrap an object to add behaviour without changing its interface. | Logging, retry and cache wrappers around an LLM client |
 | [Router](patterns/router/) | AI and agents | A model classifies messy input into a closed set, code validates it, a strategy handles it. | Routing customer support messages |
 
 More patterns are added over time, for example retries and fallbacks
@@ -38,6 +39,8 @@ flowchart LR
     R --> S[Strategy<br/>handler or retriever<br/>chosen by name]
     R --> A[Agent run]
     A --> ST[State<br/>planning, running,<br/>awaiting approval, done]
+    S --> D[Decorator<br/>cache, logging and retry<br/>around every model call]
+    ST --> D
 ```
 
 ## Run it
@@ -60,6 +63,7 @@ python -m patterns.strategy.retrieval      # run one example
 patterns/
   strategy/   README.md, retrieval.py, retrieval_functions.py, test_retrieval.py
   state/      README.md, agent_run.py, agent_run_table.py, test_agent_run.py
+  decorator/  README.md, llm_client.py, function_decorators.py, test_llm_client.py
   router/     README.md, support_router.py, claude_model.py, test_support_router.py
 ```
 
